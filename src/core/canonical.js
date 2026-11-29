@@ -24,7 +24,17 @@ export function canonicalize(value) {
       return String(value);
     case "object": {
       if (Array.isArray(value)) {
-        return "[" + value.map(canonicalize).join(",") + "]";
+        // Reject sparse arrays (holes): `.map` skips holes, which would make
+        // Array(1) canonicalize to "[]" (colliding with a real empty array)
+        // and Array(2) to invalid "[,]". Signed data must be unambiguous.
+        const parts = [];
+        for (let i = 0; i < value.length; i++) {
+          if (!(i in value)) {
+            throw new CanonicalError("sparse arrays (holes) are not allowed in signed data");
+          }
+          parts.push(canonicalize(value[i]));
+        }
+        return "[" + parts.join(",") + "]";
       }
       const proto = Object.getPrototypeOf(value);
       if (proto !== Object.prototype && proto !== null) {

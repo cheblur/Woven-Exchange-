@@ -30,8 +30,14 @@ export async function sha256Hex(bytes) {
 
 export function isPublicKeyId(value) {
   if (typeof value !== "string" || !value.startsWith(KEY_PREFIX)) return false;
+  const body = value.slice(KEY_PREFIX.length);
   try {
-    return fromBase64Url(value.slice(KEY_PREFIX.length)).length === 32;
+    const raw = fromBase64Url(body);
+    // Require the key to be 32 bytes AND the text to be the canonical
+    // encoding of those bytes. A 32-byte key's final base64url character has
+    // unused low bits, so several strings decode to the same key; demanding
+    // round-trip equality keeps one key = one id.
+    return raw.length === 32 && toBase64Url(raw) === body;
   } catch {
     return false;
   }
