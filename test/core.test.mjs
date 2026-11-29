@@ -62,3 +62,12 @@ test("crypto: rejects non-canonical base64url key ids (malleable final char)", a
   assert.equal(isPublicKeyId(publicKeyId), true);
   assert.equal(isPublicKeyId(variant), false, "non-canonical id must be rejected");
 });
+
+// Codex finding 3: lone surrogates violate JCS and are not cross-implementation safe.
+test("canonical: rejects lone surrogates in strings and keys; keeps valid pairs", () => {
+  const lone = JSON.parse('"\\ud800"'); // unpaired high surrogate
+  assert.throws(() => canonicalize(lone), CanonicalError);
+  assert.throws(() => canonicalize({ [lone]: 1 }), CanonicalError);
+  // a valid surrogate pair (emoji) is well-formed and must still canonicalize
+  assert.equal(canonicalize("\u{1F600}"), JSON.stringify("\u{1F600}"));
+});

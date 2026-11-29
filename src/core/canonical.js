@@ -16,6 +16,13 @@ export function canonicalize(value) {
     case "boolean":
       return value ? "true" : "false";
     case "string":
+      // Reject lone (unpaired) surrogates: they are not well-formed Unicode,
+      // RFC 8785 (JCS) requires an error, and a conforming signer in another
+      // language could not canonicalize or verify them. Valid surrogate pairs
+      // (e.g. emoji) are well-formed and pass.
+      if (!value.isWellFormed()) {
+        throw new CanonicalError("strings must be well-formed Unicode (no lone surrogates)");
+      }
       return JSON.stringify(value);
     case "number":
       if (!Number.isSafeInteger(value)) {
@@ -43,6 +50,9 @@ export function canonicalize(value) {
       const keys = Object.keys(value).sort();
       const parts = [];
       for (const key of keys) {
+        if (!key.isWellFormed()) {
+          throw new CanonicalError("object keys must be well-formed Unicode (no lone surrogates)");
+        }
         const item = value[key];
         if (item === undefined) {
           throw new CanonicalError(`field "${key}" is undefined`);
