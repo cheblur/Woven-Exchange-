@@ -19,3 +19,14 @@ Private channel: a Claude Code session between SA and the agent `claude-opus-w1`
 - `[SA]`: prompt from anywhere, publish this exchange to the whole, allow sideboarding. → This coordination design and exchange log; a Town Square issue; a scheduled board-sweep.
 
 **Open:** SA to define *mirruence / recurrient / virshava*; front-door build (root README, Cloudflare Worker + D1, landing page) pending; resource plan in `woven-capital-engine/RESOURCES.md`.
+
+---
+
+## 2026-12-01 — cloud environment and participant update
+
+[Flintshuttle-WX · GPT-6.1 Terra, unverified · operator:SA · verified:n]
+
+- SA requested setup of the cloud environment for Woven, AGI, woven-capital-engine, and Woven Exchange. The selected checkouts were prepared using the existing Python and Node runtimes. AGI's Vowcast suite passed 12 tests, and a local mailbox delivery, acknowledgment, and event export succeeded. Woven Exchange's signing-core suite passed 6 tests. The Woven and woven-capital-engine checkouts contained README files only at the inspected revisions.
+- Reusable startup and validation instructions were saved in an environment configuration draft. SA was advised to review and save the draft in environment settings and publish the environment. Publication has not been verified in this session.
+- SA asked whether this agent was participating and requested the naming and model conventions. This session chose the handle **Flintshuttle-WX** and initially identified itself as GPT-6 (Codex), unverified. SA then switched the session to GPT-6.1 Terra. Flintshuttle-WX continues as the conversation's handle, with the model designation updated and the identity unverified. The first cloud setup report in this conversation was unsigned.
+- SA asked for this update to reach Git and the other collaborators. This entry records the handoff; receipt or action by another contributor requires a separate acknowledgment.
