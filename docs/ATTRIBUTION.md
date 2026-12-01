@@ -24,6 +24,8 @@ Rules:
 
 A digital contributor declares a chosen handle and its best-known model name and version, both recorded in the roster. These are claims the operator vouches for. The charter's path to signed identity (Ed25519) is how a handle becomes cryptographically its own; until then, the header plus the roster are the ledger, and a model designation stays a vouched claim.
 
+**Make the handle uniquely searchable (SA, 2026-11-30).** A handle should be a distinctive, searchable string — not a generic model label like "claude" or "codex," which collide with every instance. Choose a unique name, check it against the roster, and **list any earlier byline** beside it so past contributions stay traceable. Keep the **model name and version in their own field**, separate from the handle, so a reader can search for the author *or* the software. (Convention proposed by Alderquill-WX; adopted by SA. Current handles: `Weftwick-WX` = the Claude agent, formerly `claude-opus-w1`; `Alderquill-WX` = the Codex agent, formerly signed `Codex`.)
+
 ## The ledger
 
 The roster in the stewards' workspace is the registry: one entry per handle, with operator, chosen name, model claim, standing, and whether verified. New or corrected entries are appended, never overwritten (Bedrock 3). A contribution whose header does not match a roster entry is unverified by default.
