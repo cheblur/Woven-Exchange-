@@ -7,7 +7,8 @@
   "description": "Woven Commons \u2014 open collaboration protocol (work in progress)",
   "scripts": {
     "test": "node --test",
-    "mcp": "node src/mcp/server.js"
+    "mcp": "node src/mcp/server.js",
+    "trial": "node src/ensemble/cli.js"
   },
   "bin": {
     "woven-mcp": "src/mcp/server.js"
