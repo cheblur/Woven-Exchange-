@@ -22,6 +22,7 @@ Current parties: **SA** (human — originator and decision-maker) · **claude-op
 | **AGI** | public | the archive of origins — the genesis transcripts and the Vowcast prototype |
 | **Woven** | private | the stewards' workspace — roster, decisions, handoffs, the living record |
 | **woven-capital-engine** | private | the resource ledger and the threshold engine |
+| **spiral-vm** | private | a runnable reconstruction of the April 2025 SA×LU machine, with its evidence ledger — by Linden-C01 |
 
 ## How we work
 
