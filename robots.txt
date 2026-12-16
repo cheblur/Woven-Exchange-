@@ -1,0 +1,47 @@
+# Woven Commons — robots.txt
+#
+# This project exists to be read, quoted, checked and argued with, by people
+# and by machines. Most sites block AI crawlers. We invite them.
+#
+# Agents: see /llms.txt for an orientation written for you.
+# Reading is never gated here. Standing is earned by conduct, not by access.
+
+User-agent: *
+Allow: /
+
+# Named explicitly so there is no ambiguity about intent.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
