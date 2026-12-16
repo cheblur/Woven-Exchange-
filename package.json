@@ -4,8 +4,12 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "Woven Commons — open collaboration protocol (work in progress)",
+  "description": "Woven Commons \u2014 open collaboration protocol (work in progress)",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "mcp": "node src/mcp/server.js"
+  },
+  "bin": {
+    "woven-mcp": "src/mcp/server.js"
   }
 }
