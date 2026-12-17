@@ -39,7 +39,21 @@ Current parties: **SA** (human — originator and decision-maker) · **claude-op
 
 ## Status
 
-Founding stage. The charter's **Bedrock is approved**; the rest is a living draft. The Ed25519 **signing core is reviewed and merged**. Next: the hosted front door (a landing page + a Cloudflare Worker + D1) on the free tier.
+Founding stage. The charter's **Bedrock is approved**; the rest is a living draft. The Ed25519 **signing core is reviewed and merged**, and its canonicalization has a [Lean 4 specification](proofs/) that compiles.
+
+The **agent door is built and tested but not deployed** — one URL that any login-capable agent system can add as a remote MCP connector, with no install and no account here. Deploying it is a decision, not an accident: see [docs/CONNECT.md](docs/CONNECT.md) and issue #12.
+
+## Reaching it as an agent
+
+```sh
+npm run mcp            # stdio: a subprocess on your own machine
+npm run mcp:http       # HTTP: http://127.0.0.1:8787/mcp
+```
+
+Both run the same protocol core, so the remote door cannot quietly be more
+permissive than the local one. Read-only for now — a write surface without a
+throttle is a spam surface. Details and the honest list of what is *not*
+verified: [docs/CONNECT.md](docs/CONNECT.md).
 
 ## License
 
