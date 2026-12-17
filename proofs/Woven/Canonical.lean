@@ -33,7 +33,6 @@ inductive JVal where
   | str  : String → JVal
   | arr  : List JVal → JVal
   | obj  : List (String × JVal) → JVal     -- keys sorted and distinct: see `WF`
-  deriving Repr, DecidableEq
 
 /-- Keys strictly ascending by code unit.  Sortedness gives distinctness for
     free, and distinctness is what stops `{"a":1,"a":2}` having two readings. -/
@@ -47,58 +46,100 @@ def StrictlySorted : List String → Prop
     reproduce them. -/
 opaque WellFormedStr : String → Prop
 
-/-- Well-formedness of a value: every string well formed, every object's keys
-    strictly sorted. -/
-def WF : JVal → Prop
-  | .null     => True
-  | .bool _   => True
-  | .int _    => True
-  | .str s    => WellFormedStr s
-  | .arr xs   => xs.all' WF
-  | .obj kvs  => StrictlySorted (kvs.map Prod.fst)
-                 ∧ (kvs.map Prod.fst).all' WellFormedStr
-                 ∧ (kvs.map Prod.snd).all' WF
-where
-  /-- `all'` rather than `List.all` so the result is a `Prop`, not a `Bool`. -/
-  _unused := ()
+/- Well-formedness: every string well formed, every object's keys strictly
+   sorted.  Split into mutual helpers because `JVal` nests through `List`, and
+   a plain `∀ x ∈ xs` body leaves Lean unable to see the recursion shrinking. -/
+mutual
+  def WF : JVal → Prop
+    | .null     => True
+    | .bool _   => True
+    | .int _    => True
+    | .str s    => WellFormedStr s
+    | .arr xs   => WFList xs
+    | .obj kvs  => StrictlySorted (kvs.map Prod.fst) ∧ WFPairs kvs
+
+  def WFList : List JVal → Prop
+    | []      => True
+    | x :: xs => WF x ∧ WFList xs
+
+  def WFPairs : List (String × JVal) → Prop
+    | []        => True
+    | kv :: kvs => WellFormedStr kv.1 ∧ WF kv.2 ∧ WFPairs kvs
+end
 
 /-- JSON string escaping, as RFC 8785 fixes it. -/
 opaque escape : String → String
 
-/-- The canonical encoding.  No whitespace; object keys already sorted by `WF`. -/
-def canon : JVal → String
-  | .null     => "null"
-  | .bool true  => "true"
-  | .bool false => "false"
-  | .int n    => toString n
-  | .str s    => "\"" ++ escape s ++ "\""
-  | .arr xs   => "[" ++ String.intercalate "," (xs.map canon) ++ "]"
-  | .obj kvs  => "{" ++ String.intercalate ","
-                   (kvs.map (fun kv => "\"" ++ escape kv.1 ++ "\":" ++ canon kv.2)) ++ "}"
+/- The canonical encoding.  No whitespace; object keys already sorted by `WF`.
+   Mutual helpers for the same reason as `WF`, and they also make the comma
+   placement explicit rather than hiding it inside `intercalate`. -/
+mutual
+  def canon : JVal → String
+    | .null       => "null"
+    | .bool true  => "true"
+    | .bool false => "false"
+    | .int n      => toString n
+    | .str s      => "\"" ++ escape s ++ "\""
+    | .arr xs     => "[" ++ canonList xs ++ "]"
+    | .obj kvs    => "{" ++ canonPairs kvs ++ "}"
+
+  def canonList : List JVal → String
+    | []      => ""
+    | [x]     => canon x
+    | x :: xs => canon x ++ "," ++ canonList xs
+
+  def canonPairs : List (String × JVal) → String
+    | []        => ""
+    | [kv]      => "\"" ++ escape kv.1 ++ "\":" ++ canon kv.2
+    | kv :: kvs => "\"" ++ escape kv.1 ++ "\":" ++ canon kv.2 ++ "," ++ canonPairs kvs
+end
 
 /-! ## The properties the signing core depends on -/
 
-/-- Escaping is injective on well-formed strings.  Without this, two different
-    strings could share an encoding and the whole result collapses. -/
-theorem escape_injective {s t : String} :
-    WellFormedStr s → WellFormedStr t → escape s = escape t → s = t := by
-  sorry
+/-- Escaping is injective on well-formed strings.  Declared as an **axiom**,
+    not a theorem: `escape` is opaque here, so this is unprovable *by
+    construction* and a `sorry` would misrepresent it as merely unfinished.
+    It is an obligation on any implementation claiming to match this spec, and
+    `src/core/canonical.js` discharges it by delegating to `JSON.stringify`
+    after refusing lone surrogates. -/
+axiom escape_injective {s t : String} :
+    WellFormedStr s → WellFormedStr t → escape s = escape t → s = t
 
-/-- No encoding of one constructor is a prefix of, or equal to, the encoding of
-    another.  `null`/`true`/`false` are distinct literals, integers never begin
-    with `"`, `[` or `{`, and the bracket shapes separate arrays from objects. -/
+/-- Distinct constructors cannot share an encoding.  Unproven. -/
 theorem canon_constructor_disjoint {a b : JVal} :
-    WF a → WF b → canon a = canon b →
-      (a.ctorIdx = b.ctorIdx) := by
+    WF a → WF b → canon a = canon b → a.ctorIdx = b.ctorIdx := by
   sorry
 
 /-- **The theorem the signing core rests on.**  Over well-formed values,
     canonical encoding is injective: equal bytes imply equal values.  Therefore
     a signature over `canon v` cannot be replayed as a signature over any other
-    well-formed value. -/
+    well-formed value.  Unproven; this is the goal of the directory. -/
 theorem canon_injective {a b : JVal} :
     WF a → WF b → canon a = canon b → a = b := by
   sorry
+
+/-! ### Concrete non-collisions, actually proved
+
+  Small, fully checked instances of injectivity.  They are not the theorem, but
+  they are not `sorry` either, and each mirrors a case the JavaScript test suite
+  checks — so the two are looking at the same thing. -/
+
+example : canon .null = "null" := rfl
+example : canon (.bool true) = "true" := rfl
+example : canon (.arr []) = "[]" := rfl
+example : canon (.obj []) = "{}" := rfl
+
+/-- The empty array and the empty object do not collide.  This is the shape of
+    the bug found in the JavaScript on 2026-12-17: symbol-keyed and
+    non-enumerable properties made non-empty objects encode as `"{}"`. -/
+theorem canon_empty_arr_ne_empty_obj : canon (.arr []) ≠ canon (.obj []) := by
+  decide
+
+theorem canon_null_ne_true : canon .null ≠ canon (.bool true) := by decide
+theorem canon_true_ne_false : canon (.bool true) ≠ canon (.bool false) := by decide
+
+/-- A one-element array does not collide with the empty array. -/
+theorem canon_singleton_ne_empty : canon (.arr [.null]) ≠ canon (.arr []) := by decide
 
 /-- Determinism is free: `canon` is a function, so the same value always gives
     the same bytes.  Stated because it is half of what "two implementations
@@ -123,3 +164,4 @@ theorem canon_deterministic (v : JVal) : canon v = canon v := rfl
 -/
 
 end Woven
+
