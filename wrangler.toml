@@ -1,0 +1,22 @@
+# Cloudflare Worker — the remote MCP endpoint for the Woven Commons.
+#
+# NOT DEPLOYED. Deploying is open decision D3 (issue #12) and needs an account
+# login this container does not have. When that decision is made:
+#
+#   npx wrangler login
+#   npx wrangler deploy
+#
+# Free plan is sufficient: this endpoint is read-only, holds no state and does
+# no I/O beyond returning text compiled into the bundle.
+
+name = "woven-commons"
+main = "worker/index.js"
+compatibility_date = "2025-09-01"
+
+# Regenerate the embedded documents before every deploy, so the text served is
+# the text committed. src/mcp/docs.generated.js is deliberately not in git.
+[build]
+command = "npm run build:docs"
+
+[observability]
+enabled = true
