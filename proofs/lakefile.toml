@@ -1,0 +1,5 @@
+name = "woven"
+defaultTargets = ["Woven"]
+
+[[lean_lib]]
+name = "Woven"

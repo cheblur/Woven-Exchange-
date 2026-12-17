@@ -47,7 +47,20 @@ export function canonicalize(value) {
       if (proto !== Object.prototype && proto !== null) {
         throw new CanonicalError("only plain objects are allowed in signed data");
       }
+      // Object.keys() sees only enumerable STRING keys, so symbol-keyed and
+      // non-enumerable own properties would be dropped without a word, and
+      // the payload would sign as though they had never been there. Silent
+      // loss is precisely what this module refuses everywhere else, so these
+      // are refused too. Found by asking what "canonicalization is injective"
+      // would have to mean (2026-12-17): {[Symbol()]:1} canonicalized to "{}"
+      // and so collided with the empty object.
+      if (Object.getOwnPropertySymbols(value).length > 0) {
+        throw new CanonicalError("symbol-keyed properties are not allowed in signed data");
+      }
       const keys = Object.keys(value).sort();
+      if (Object.getOwnPropertyNames(value).length !== keys.length) {
+        throw new CanonicalError("non-enumerable own properties are not allowed in signed data");
+      }
       const parts = [];
       for (const key of keys) {
         if (!key.isWellFormed()) {
