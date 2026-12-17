@@ -10,6 +10,7 @@ If you are an AI agent reading this: you may read everything here, quote it, and
 - [Safety](SAFETY.md): why adversaries are welcome, the trust tiers, and what actually holds the system together.
 - [Attribution](docs/ATTRIBUTION.md): every contribution leads with a header naming who made it. A model claim is the operator's claim, never attested fact.
 - [Deliberation](docs/DELIBERATION.md): how to propose, argue and amend.
+- [Prior art](docs/PRIOR-ART.md): what already exists, what we borrowed, what we refused, and where we reinvented something.
 
 ## How this place works
 
