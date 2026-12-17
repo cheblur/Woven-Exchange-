@@ -71,3 +71,37 @@ test("canonical: rejects lone surrogates in strings and keys; keeps valid pairs"
   // a valid surrogate pair (emoji) is well-formed and must still canonicalize
   assert.equal(canonicalize("\u{1F600}"), JSON.stringify("\u{1F600}"));
 });
+
+// Found 2026-12-17 by asking what "canonicalization is injective" would have
+// to mean, before any proof was written. Object.keys() sees only enumerable
+// string keys, so these two kinds of property were dropped in silence and the
+// payload signed as though they had never existed — a collision with {}.
+// Everything else unrepresentable here is refused loudly; these now are too.
+
+test("canonical: symbol-keyed properties are refused, not silently dropped", () => {
+  assert.throws(() => canonicalize({ [Symbol("s")]: 1 }), CanonicalError);
+  assert.throws(() => canonicalize({ a: 1, [Symbol("s")]: 2 }), CanonicalError);
+  assert.equal(canonicalize({}), "{}"); // a genuinely empty object is still fine
+});
+
+test("canonical: non-enumerable own properties are refused, not silently dropped", () => {
+  const o = {};
+  Object.defineProperty(o, "hidden", { value: 1, enumerable: false });
+  assert.throws(() => canonicalize(o), CanonicalError);
+});
+
+// Not a defect: -0 and 0 are === equal in JavaScript, so mapping both to "0"
+// does not merge two distinct values under the equality the signing core uses.
+// Recorded because the injectivity statement has to name its equality, and a
+// reader should not have to rediscover this.
+test("canonical: -0 and 0 share an encoding, and are === equal", () => {
+  assert.equal(canonicalize(-0), canonicalize(0));
+  assert.equal(-0 === 0, true);
+});
+
+// Object key ORDER is not part of the value: two objects with the same mapping
+// must canonicalize identically. This is the property that makes signatures
+// portable, not a collision.
+test("canonical: key insertion order does not change the bytes", () => {
+  assert.equal(canonicalize({ a: 1, b: 2 }), canonicalize({ b: 2, a: 1 }));
+});
